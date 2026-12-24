@@ -1,10 +1,10 @@
 <!-- ========== Recall Flow Free (무료 버전) ========== -->
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Recall Flow Free - 학습</title>
+    <title>Recall Flow Free - Study</title>
     <link rel="stylesheet" href="styles.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <style>
@@ -401,17 +401,17 @@
         <div id="nav-container"></div>
         <div class="main-content" id="study-area">
             <div class="no-cards">
-                <h2>👋 카드를 추가해서 시작하세요!</h2>
-                <p style="margin-top: 10px; color: #a0aec0;">아래에서 카드를 추가하면 학습이 시작됩니다.</p>
+                <h2>👋 Add cards to get started!</h2>
+                <p style="margin-top: 10px; color: #a0aec0;">Add cards below and studying will begin.</p>
             </div>
         </div>
         
         <div class="system-view">
-            <h2 style="margin-bottom: 20px; color: #667eea;">📊 시스템 현황</h2>
+            <h2 style="margin-bottom: 20px; color: #667eea;">📊 System Overview</h2>
             
             <div class="system-section">
                 <div class="backlog-header" onclick="toggleBacklog()">
-                    <h3 style="margin: 0;">📚 대기풀 관리</h3>
+                    <h3 style="margin: 0;">📚 Backlog</h3>
                     <span class="backlog-toggle" id="backlog-toggle">▼</span>
                 </div>
                 <div class="backlog-content" id="backlog-content">
@@ -420,63 +420,63 @@
             </div>
             
             <div class="system-section">
-                <h3>🔄 학습 구간 (작업기억 단계)</h3>
+                <h3>🔄 Study Zone (Working Memory)</h3>
                 <div class="current-cards" id="current-cards-display"></div>
                 
                 <div class="stage-row">
-                    <div class="stage-name">1단 윗줄</div>
+                    <div class="stage-name">Stage 1</div>
                     <div class="slots" id="stage1-slots"></div>
                 </div>
                 
                 <div class="stage-row">
-                    <div class="stage-name">2단 윗줄</div>
+                    <div class="stage-name">Stage 2</div>
                     <div class="slots" id="stage2-slots"></div>
                 </div>
                 
                 <div class="stage-row">
-                    <div class="stage-name">3단 윗줄</div>
+                    <div class="stage-name">Stage 3</div>
                     <div class="slots" id="stage3-slots"></div>
                 </div>
             </div>
             
             <div class="system-section">
-                <h3>📦 상자 시스템 (장기 기억)</h3>
-                <div class="box-info">📦 1단 상자: <strong id="box1-count">0</strong> / <strong id="box1-size">300</strong>장</div>
-                <div class="box-info">📦 2단 상자: <strong id="box2-count">0</strong> / <strong id="box2-size">900</strong>장</div>
-                <div class="box-info">📦 3단 상자: <strong id="box3-count">0</strong> / <strong id="box3-size">1800</strong>장</div>
-                <div class="box-info">📦 4단 상자: <strong id="box4-count">0</strong> / <strong id="box4-size">3500</strong>장</div>
+                <h3>📦 Box System (Long-Term Memory)</h3>
+                <div class="box-info">📦 Box 1: <strong id="box1-count">0</strong> / <strong id="box1-size">300</strong> cards</div>
+                <div class="box-info">📦 Box 2: <strong id="box2-count">0</strong> / <strong id="box2-size">900</strong> cards</div>
+                <div class="box-info">📦 Box 3: <strong id="box3-count">0</strong> / <strong id="box3-size">1800</strong> cards</div>
+                <div class="box-info">📦 Box 4: <strong id="box4-count">0</strong> / <strong id="box4-size">3500</strong> cards</div>
             </div>
         </div>
         
         <div class="header">
             <h1>🧠 Recall Flow</h1>
-            <p>틀린 카드는 즉시 다시, 맞춘 카드만 단계적으로 전진</p>
+            <p>Missed cards come right back; only known cards move forward step by step</p>
             <div class="stats">
-                <div class="stat-item">📚 대기풀: <strong id="backlog-count">0</strong></div>
-                <div class="stat-item">🎯 현재 학습: <strong id="current-count">0</strong>/3</div>
-                <div class="stat-item">✅ 완전 암기: <strong id="mastered-count">0</strong></div>
-                <div class="stat-item" style="cursor: pointer; background: #4299e1; color: white;" onclick="openSettings();">⚙️ 설정</div>
-                <div class="stat-item" style="cursor: pointer; background: #f56565; color: white;" onclick="resetAllData();">🗑️ 초기화</div>
+                <div class="stat-item">📚 Backlog: <strong id="backlog-count">0</strong></div>
+                <div class="stat-item">🎯 Studying now: <strong id="current-count">0</strong>/3</div>
+                <div class="stat-item">✅ Mastered: <strong id="mastered-count">0</strong></div>
+                <div class="stat-item" style="cursor: pointer; background: #4299e1; color: white;" onclick="openSettings();">⚙️ Settings</div>
+                <div class="stat-item" style="cursor: pointer; background: #f56565; color: white;" onclick="resetAllData();">🗑️ Reset</div>
             </div>
         </div>
         
         <div class="add-cards">
-            <h3 style="margin-bottom: 10px;">➕ 카드 추가하기</h3>
+            <h3 style="margin-bottom: 10px;">➕ Add Cards</h3>
             
             <div style="margin-bottom: 20px;">
                 <p style="margin-bottom: 10px; font-size: 14px; color: #718096;">
-                    📁 엑셀 파일 업로드 (첫 번째 열: 앞면, 두 번째 열: 뒷면)
+                    📁 Upload an Excel file (first column: front, second column: back)
                 </p>
                 <input type="file" id="excel-upload" accept=".xlsx,.xls,.csv" style="margin-bottom: 10px;">
-                <button onclick="uploadExcel()" style="background: #48bb78;">엑셀에서 가져오기</button>
+                <button onclick="uploadExcel()" style="background: #48bb78;">Import from Excel</button>
             </div>
             
             <div>
                 <p style="margin-bottom: 10px; font-size: 14px; color: #718096;">
-                    ✍️ 직접 입력 (형식: 앞면 | 뒷면, 한 줄에 하나씩)
+                    ✍️ Type them in (format: front | back, one per line)
                 </p>
-                <textarea id="cards-input" placeholder="예시:&#10;안녕하세요 | Hello&#10;감사합니다 | Thank you&#10;사과 | Apple"></textarea>
-                <button onclick="addCards()">카드 추가</button>
+                <textarea id="cards-input" placeholder="Example:&#10;hello | bonjour&#10;thank you | merci&#10;cat | chat"></textarea>
+                <button onclick="addCards()">Add Cards</button>
             </div>
         </div>
     </div>
@@ -485,31 +485,31 @@
     <div id="settings-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000;">
         <div style="display: flex; align-items: center; justify-content: center; height: 100%;">
             <div style="background: white; padding: 30px; border-radius: 12px; max-width: 500px; width: 90%;">
-                <h2 style="margin-bottom: 20px; color: #667eea;">⚙️ 상자 크기 설정</h2>
+                <h2 style="margin-bottom: 20px; color: #667eea;">⚙️ Box Size Settings</h2>
                 
                 <div style="margin-bottom: 15px;">
-                    <label style="display: block; margin-bottom: 5px; font-weight: bold;">📦 1단 상자</label>
+                    <label style="display: block; margin-bottom: 5px; font-weight: bold;">📦 Box 1</label>
                     <input type="number" id="box1-setting" min="10" max="10000" style="width: 100%; padding: 8px; border: 2px solid #e2e8f0; border-radius: 6px;">
                 </div>
                 
                 <div style="margin-bottom: 15px;">
-                    <label style="display: block; margin-bottom: 5px; font-weight: bold;">📦 2단 상자</label>
+                    <label style="display: block; margin-bottom: 5px; font-weight: bold;">📦 Box 2</label>
                     <input type="number" id="box2-setting" min="10" max="10000" style="width: 100%; padding: 8px; border: 2px solid #e2e8f0; border-radius: 6px;">
                 </div>
                 
                 <div style="margin-bottom: 15px;">
-                    <label style="display: block; margin-bottom: 5px; font-weight: bold;">📦 3단 상자</label>
+                    <label style="display: block; margin-bottom: 5px; font-weight: bold;">📦 Box 3</label>
                     <input type="number" id="box3-setting" min="10" max="10000" style="width: 100%; padding: 8px; border: 2px solid #e2e8f0; border-radius: 6px;">
                 </div>
                 
                 <div style="margin-bottom: 20px;">
-                    <label style="display: block; margin-bottom: 5px; font-weight: bold;">📦 4단 상자 (완전 암기 전)</label>
+                    <label style="display: block; margin-bottom: 5px; font-weight: bold;">📦 Box 4 (before Mastered)</label>
                     <input type="number" id="box4-setting" min="10" max="10000" style="width: 100%; padding: 8px; border: 2px solid #e2e8f0; border-radius: 6px;">
                 </div>
                 
                 <div style="display: flex; gap: 10px;">
-                    <button onclick="saveSettings()" style="flex: 1; padding: 12px; background: #48bb78; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">저장</button>
-                    <button onclick="closeSettings()" style="flex: 1; padding: 12px; background: #718096; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">취소</button>
+                    <button onclick="saveSettings()" style="flex: 1; padding: 12px; background: #48bb78; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">Save</button>
+                    <button onclick="closeSettings()" style="flex: 1; padding: 12px; background: #718096; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">Cancel</button>
                 </div>
             </div>
         </div>
@@ -581,7 +581,7 @@
             const file = fileInput.files[0];
             
             if (!file) {
-                alert('파일을 선택해주세요!');
+                alert('Please choose a file!');
                 return;
             }
             
@@ -605,13 +605,13 @@
                         }
                     });
                     
-                    alert(`✅ ${addedCount}개의 카드를 추가했습니다!`);
+                    alert(`✅ Added ${addedCount} cards!`);
                     fileInput.value = '';
                     updateDisplay();
                     loadNextCard();
                     saveToLocalStorage(); // 자동 저장
                 } catch (error) {
-                    alert('파일을 읽는 중 오류가 발생했습니다: ' + error.message);
+                    alert('An error occurred while reading the file: ' + error.message);
                 }
             };
             
@@ -759,8 +759,8 @@
                 // 학습할 카드 없음
                 document.getElementById('study-area').innerHTML = `
                     <div class="no-cards">
-                        <h2>🎉 현재 학습할 카드가 없습니다!</h2>
-                        <p style="margin-top: 10px; color: #a0aec0;">카드를 더 추가하거나 상자가 가득 찰 때까지 기다려주세요.</p>
+                        <h2>🎉 No cards to study right now!</h2>
+                        <p style="margin-top: 10px; color: #a0aec0;">Add more cards, or wait until a box fills up.</p>
                     </div>
                 `;
             }
@@ -776,14 +776,14 @@
         // 카드 표시
         function displayCard() {
             let stageName = {
-                'initial': '🎯 기본 노출 (3장 반복)',
-                'stage1-verify': `✅ 1단 윗줄 검증`,
-                'stage2-verify': `✅ 2단 윗줄 검증`,
-                'stage3-verify': `✅ 3단 윗줄 검증`,
-                'box1-verify': `📦 1단 상자 검증`,
-                'box2-verify': `📦 2단 상자 검증`,
-                'box3-verify': `📦 3단 상자 검증`,
-                'box4-verify': `📦 4단 상자 검증 (완전 암기)`
+                'initial': '🎯 Introduction (3 cards repeating)',
+                'stage1-verify': `✅ Stage 1 Review`,
+                'stage2-verify': `✅ Stage 2 Review`,
+                'stage3-verify': `✅ Stage 3 Review`,
+                'box1-verify': `📦 Box 1 Review`,
+                'box2-verify': `📦 Box 2 Review`,
+                'box3-verify': `📦 Box 3 Review`,
+                'box4-verify': `📦 Box 4 Review (Mastery)`
             }[currentMode];
             
             // 기본 노출 모드일 때 원형 배치
@@ -818,10 +818,10 @@
                     </div>
                     <div class="buttons">
                         ${isFlipped ? `
-                            <button class="btn btn-wrong" onclick="answerWrong()">모른다</button>
-                            <button class="btn btn-correct" onclick="answerCorrect()">안다</button>
+                            <button class="btn btn-wrong" onclick="answerWrong()">Don't Know</button>
+                            <button class="btn btn-correct" onclick="answerCorrect()">Know</button>
                         ` : `
-                            <button class="btn btn-flip" onclick="flipCard()">카드 뒤집기</button>
+                            <button class="btn btn-flip" onclick="flipCard()">Flip Card</button>
                         `}
                     </div>
                 `;
@@ -875,10 +875,10 @@
                         </div>
                     </div>
                     <div class="buttons">${isFlipped ? `
-                            <button class="btn btn-wrong" onclick="answerWrong()">모른다</button>
-                            <button class="btn btn-correct" onclick="answerCorrect()">안다</button>
+                            <button class="btn btn-wrong" onclick="answerWrong()">Don't Know</button>
+                            <button class="btn btn-correct" onclick="answerCorrect()">Know</button>
                         ` : `
-                            <button class="btn btn-flip" onclick="flipCard()">카드 뒤집기</button>
+                            <button class="btn btn-flip" onclick="flipCard()">Flip Card</button>
                         `}
                     </div>
                 `;
@@ -892,7 +892,7 @@
                 if (verifyingStage) remaining = verifyingStage.length - verifyIndex;
                 
                 if (remaining > 0) {
-                    progressHTML = `<div class="verification-progress">📋 남은 카드: ${remaining}장</div>`;
+                    progressHTML = `<div class="verification-progress">📋 Cards left: ${remaining}</div>`;
                 }
             }
             
@@ -903,20 +903,20 @@
                 <div style="position: relative; width: 100%; max-width: 520px; margin: 0 auto;">
                     <div class="flashcard ${isFlipped ? 'flipped' : ''}" onclick="flipCard()">
                         ${isFlipped ? `
-                            <div class="card-label">뒷면</div>
+                            <div class="card-label">Back</div>
                             <div class="card-back">${currentCard.back}</div>
                         ` : `
-                            <div class="card-label">앞면</div>
+                            <div class="card-label">Front</div>
                             <div class="card-front">${currentCard.front}</div>
                         `}
                     </div>
                 </div>
                 <div class="buttons">
                     ${isFlipped ? `
-                        <button class="btn btn-wrong" onclick="answerWrong()">모른다</button>
-                        <button class="btn btn-correct" onclick="answerCorrect()">안다</button>
+                        <button class="btn btn-wrong" onclick="answerWrong()">Don't Know</button>
+                        <button class="btn btn-correct" onclick="answerCorrect()">Know</button>
                     ` : `
-                        <button class="btn btn-flip" onclick="flipCard()">카드 뒤집기</button>
+                        <button class="btn btn-flip" onclick="flipCard()">Flip Card</button>
                     `}
                 </div>
             `;
@@ -1233,11 +1233,11 @@
                             <div class="card-content">
                                 <strong>${card.front}</strong> → ${card.back}
                             </div>
-                            <button class="delete-btn" onclick="deleteCard('${card.id}', 'backlog')">🗑️ 삭제</button>
+                            <button class="delete-btn" onclick="deleteCard('${card.id}', 'backlog')">🗑️ Delete</button>
                         </div>
                     `).join('');
                 } else {
-                    backlogDisplay.innerHTML = '<div style="color: #a0aec0; font-size: 14px; padding: 10px;">대기 중인 카드가 없습니다</div>';
+                    backlogDisplay.innerHTML = '<div style="color: #a0aec0; font-size: 14px; padding: 10px;">No waiting cards</div>';
                 }
             }
             
@@ -1249,7 +1249,7 @@
                         `<div class="mini-card ${i === 0 ? 'active' : ''}">${card.front}</div>`
                     ).join('');
                 } else {
-                    currentCardsDisplay.innerHTML = '<div style="color: #a0aec0; font-size: 14px;">학습 중인 카드 없음</div>';
+                    currentCardsDisplay.innerHTML = '<div style="color: #a0aec0; font-size: 14px;">No cards in study</div>';
                 }
             }
             
@@ -1331,12 +1331,12 @@
             saveToLocalStorage();
             updateDisplay();
             closeSettings();
-            alert('설정이 저장되었습니다!');
+            alert('Settings saved!');
         }
         
         // 카드 삭제
         function deleteCard(cardId, location) {
-            if (!confirm('이 카드를 삭제하시겠습니까?')) {
+            if (!confirm('Delete this card?')) {
                 return;
             }
             
@@ -1427,14 +1427,14 @@
                 
                 return true;
             } catch (e) {
-                console.error('불러오기 실패:', e);
+                console.error('Failed to load:', e);
                 return false;
             }
         }
         
         // 데이터 초기화 함수
         function resetAllData() {
-            if (confirm('정말로 모든 데이터를 초기화하시겠습니까? 이 작업은 되돌릴 수 없습니다.')) {
+            if (confirm('Are you sure you want to reset all data? This cannot be undone.')) {
                 // 로컬스토리지 삭제
                 localStorage.removeItem('recallFlowData');
                 
@@ -1469,12 +1469,12 @@
                 // 빈 화면 표시
                 document.getElementById('study-area').innerHTML = `
                     <div class="no-cards">
-                        <h2>👋 카드를 추가해서 시작하세요!</h2>
-                        <p style="margin-top: 10px; color: #a0aec0;">아래에서 카드를 추가하면 학습이 시작됩니다.</p>
+                        <h2>👋 Add cards to get started!</h2>
+                        <p style="margin-top: 10px; color: #a0aec0;">Add cards below and studying will begin.</p>
                     </div>
                 `;
                 
-                alert('✅ 모든 데이터가 초기화되었습니다!');
+                alert('✅ All data has been reset!');
             }
         }
         
@@ -1497,7 +1497,7 @@
         
         // 페이지 로드 시 자동 불러오기
         if (loadFromLocalStorage()) {
-            console.log('저장된 데이터를 불러왔습니다.');
+            console.log('Loaded saved data.');
         }
         
         // 글씨 크기 적용 (데이터 로드 후)
@@ -1536,7 +1536,7 @@
             }
         });
         
-        console.log('⌨️ 키보드 단축키 활성화됨: 스페이스/↓(뒤집기), 1/←(모른다), 2/→(안다)');
+        console.log('⌨️ Keyboard shortcuts: Space/↓ (flip), 1/← (don\'t know), 2/→ (know)');
     </script>
 </body>
 </html>

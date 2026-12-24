@@ -1,10 +1,10 @@
 <!-- ========== Recall Flow (무료 버전 - 덱 3개, 카드 10,000개 제한) ========== -->
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Recall Flow - 대기풀 관리</title>
+    <title>Recall Flow - Backlog</title>
     <link rel="stylesheet" href="styles.css">
     <style>
         .backlog-controls {
@@ -156,24 +156,24 @@
             mainContent.id = 'main-content';
             
             mainContent.innerHTML = `
-                <h1 style="margin-bottom: 20px;">📚 대기풀 관리</h1>
+                <h1 style="margin-bottom: 20px;">📚 Backlog</h1>
                 <p style="color: #718096; margin-bottom: 30px;">
-                    대기 중인 카드: <strong>${currentData.backlog.length}장</strong>
+                    Waiting cards: <strong>${currentData.backlog.length}</strong>
                 </p>
 
                 <div class="backlog-controls">
-                    <input type="text" class="search-box" id="search-box" placeholder="🔍 카드 검색..." onkeyup="searchCards()">
+                    <input type="text" class="search-box" id="search-box" placeholder="🔍 Search cards..." onkeyup="searchCards()">
                     <button class="btn btn-secondary" onclick="sortCards('front')">
-                        ⬆️ 앞면 정렬
+                        ⬆️ Sort by Front
                     </button>
                     <button class="btn btn-secondary" onclick="sortCards('back')">
-                        ⬆️ 뒷면 정렬
+                        ⬆️ Sort by Back
                     </button>
                     <button class="btn btn-secondary" onclick="shuffleCards()">
-                        🔀 섞기
+                        🔀 Shuffle
                     </button>
                     <button class="btn btn-danger" onclick="clearAllBacklog()">
-                        🗑️ 전체 삭제
+                        🗑️ Delete All
                     </button>
                 </div>
 
@@ -194,10 +194,10 @@
             if (filteredCards.length === 0) {
                 return `
                     <div class="empty-state">
-                        <h2>📭 대기풀이 비어있습니다</h2>
-                        <p style="margin-top: 10px;">설정에서 새로운 카드를 추가하세요.</p>
+                        <h2>📭 The backlog is empty</h2>
+                        <p style="margin-top: 10px;">Add new cards in Settings.</p>
                         <a href="settings.html" class="btn btn-primary" style="margin-top: 20px; display: inline-block; text-decoration: none;">
-                            ➕ 카드 추가하기
+                            ➕ Add Cards
                         </a>
                     </div>
                 `;
@@ -211,16 +211,16 @@
 
             return `
                 <div style="margin-bottom: 15px; color: #718096;">
-                    전체 <strong>${filteredCards.length}</strong>장 중 <strong>${startIndex + 1}-${Math.min(endIndex, filteredCards.length)}</strong>장 표시
+                    Showing <strong>${startIndex + 1}-${Math.min(endIndex, filteredCards.length)}</strong> of <strong>${filteredCards.length}</strong> cards
                 </div>
                 
                 <table class="card-table">
                     <thead>
                         <tr>
                             <th style="width: 40px;">#</th>
-                            <th>앞면</th>
-                            <th>뒷면</th>
-                            <th style="width: 160px;">작업</th>
+                            <th>Front</th>
+                            <th>Back</th>
+                            <th style="width: 160px;">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -230,8 +230,8 @@
                                 <td>${escapeHtml(card.front)}</td>
                                 <td>${escapeHtml(card.back)}</td>
                                 <td class="action-cell">
-                                    <button class="edit-btn" onclick="editCard('${card.id}')" title="수정">✏️</button>
-                                    <button class="delete-btn" onclick="deleteCard('${card.id}')" title="삭제">🗑️</button>
+                                    <button class="edit-btn" onclick="editCard('${card.id}')" title="Edit">✏️</button>
+                                    <button class="delete-btn" onclick="deleteCard('${card.id}')" title="Delete">🗑️</button>
                                 </td>
                             </tr>
                         `).join('')}
@@ -241,21 +241,21 @@
                 ${totalPages > 1 ? `
                     <div class="pagination">
                         <button class="page-btn" onclick="goToPage(1)" ${currentPage === 1 ? 'disabled' : ''}>
-                            ⏮️ 처음
+                            ⏮️ First
                         </button>
                         <button class="page-btn" onclick="goToPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}>
-                            ◀️ 이전
+                            ◀️ Prev
                         </button>
                         
                         <span class="page-info">
-                            ${currentPage} / ${totalPages} 페이지
+                            Page ${currentPage} / ${totalPages}
                         </span>
                         
                         <button class="page-btn" onclick="goToPage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''}>
-                            다음 ▶️
+                            Next ▶️
                         </button>
                         <button class="page-btn" onclick="goToPage(${totalPages})" ${currentPage === totalPages ? 'disabled' : ''}>
-                            마지막 ⏭️
+                            Last ⏭️
                         </button>
                     </div>
                 ` : ''}
@@ -299,10 +299,10 @@
             const card = currentData.backlog.find(c => c.id == id);
             if (!card) return;
 
-            const newFront = prompt('앞면:', card.front);
+            const newFront = prompt('Front:', card.front);
             if (newFront === null) return;
 
-            const newBack = prompt('뒷면:', card.back);
+            const newBack = prompt('Back:', card.back);
             if (newBack === null) return;
 
             card.front = newFront.trim();
@@ -314,21 +314,21 @@
         }
 
         function deleteCard(id) {
-            if (confirm('이 카드를 삭제하시겠습니까?')) {
+            if (confirm('Delete this card?')) {
                 currentData.backlog = currentData.backlog.filter(c => c.id != id);
                 filteredCards = filteredCards.filter(c => c.id != id);
                 RecallFlow.saveData(currentData);
                 updateCardList();
                 
                 // 상단 카운트 업데이트
-                document.querySelector('p strong').textContent = currentData.backlog.length + '장';
+                document.querySelector('p strong').textContent = String(currentData.backlog.length);
             }
         }
 
 
 
         function clearAllBacklog() {
-            if (confirm('정말로 대기풀의 모든 카드를 삭제하시겠습니까?')) {
+            if (confirm('Are you sure you want to delete all cards in the backlog?')) {
                 currentData.backlog = [];
                 filteredCards = [];
                 RecallFlow.saveData(currentData);

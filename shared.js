@@ -22,7 +22,7 @@ const DeckManager = {
         // 기본 덱 생성 및 저장
         const defaultDecks = [{
             name: 'default',
-            displayName: '기본 덱',
+            displayName: 'Default Deck',
             createdAt: new Date().toISOString()
         }];
         this.saveDecks(defaultDecks);
@@ -41,7 +41,7 @@ const DeckManager = {
         // 무료 버전 제한 확인
         const restrictions = License.getRestrictions();
         if (decks.length >= restrictions.maxDecks) {
-            alert(`무료 버전은 최대 ${restrictions.maxDecks}개의 덱을 만들 수 있습니다.\n\n💎 기부 라이선스로 무제한 덱을 사용하세요!`);
+            alert(`The free version lets you create up to ${restrictions.maxDecks} decks.\n\n💎 Get unlimited decks with a supporter license!`);
             return null;
         }
         
@@ -65,14 +65,14 @@ const DeckManager = {
     // 덱 삭제
     deleteDeck(deckName) {
         if (deckName === 'default') {
-            return { success: false, message: '기본 덱은 삭제할 수 없습니다.' };
+            return { success: false, message: 'The default deck cannot be deleted.' };
         }
         
         const decks = this.getAllDecks();
         const filtered = decks.filter(d => d.name !== deckName);
         
         if (filtered.length === decks.length) {
-            return { success: false, message: '덱을 찾을 수 없습니다.' };
+            return { success: false, message: 'Deck not found.' };
         }
         
         this.saveDecks(filtered);
@@ -117,7 +117,7 @@ const DeckManager = {
         const deck = decks.find(d => d.name === deckName);
         
         if (!deck) {
-            return { success: false, message: '덱을 찾을 수 없습니다.' };
+            return { success: false, message: 'Deck not found.' };
         }
         
         deck.displayName = newDisplayName;
@@ -192,7 +192,7 @@ const RecallFlow = {
             try {
                 return JSON.parse(saved);
             } catch (e) {
-                console.error('데이터 로드 실패:', e);
+                console.error('Failed to load data:', e);
                 return this.getDefaultData();
             }
         }
@@ -228,7 +228,7 @@ const RecallFlow = {
         if (!restrictions.isDonor) {
             const totalCards = this.getStats(data).totalCards;
             if (totalCards > restrictions.maxCards) {
-                alert(`무료 버전은 최대 ${restrictions.maxCards.toLocaleString()}개의 카드를 추가할 수 있습니다.\n\n현재: ${totalCards.toLocaleString()}개\n\n💎 기부 라이선스로 무제한 카드를 사용하세요!`);
+                alert(`The free version lets you add up to ${restrictions.maxCards.toLocaleString()} cards.\n\nCurrent: ${totalCards.toLocaleString()}\n\n💎 Get unlimited cards with a supporter license!`);
                 return false;
             }
         }
@@ -241,12 +241,12 @@ const RecallFlow = {
 
     // 전체 초기화 (현재 덱만)
     resetAll() {
-        if (confirm('정말로 모든 데이터를 초기화하시겠습니까? 이 작업은 되돌릴 수 없습니다.')) {
+        if (confirm('Are you sure you want to reset all data? This cannot be undone.')) {
             const currentDeck = DeckManager.getCurrentDeck();
             const key = currentDeck === 'default' ? 'recallFlowData' : 'recallFlowData_' + currentDeck;
             localStorage.removeItem(key);
             localStorage.removeItem('licenseDevice');
-            alert('✅ 모든 데이터가 초기화되었습니다!');
+            alert('✅ All data has been reset!');
             return true;
         }
         return false;
@@ -328,7 +328,7 @@ const License = {
         if (!this.validateKey(key)) {
             return { 
                 success: false, 
-                message: '유효하지 않은 라이선스 키입니다.' 
+                message: 'Invalid license key.' 
             };
         }
         
@@ -340,7 +340,7 @@ const License = {
         
         return { 
             success: true, 
-            message: '라이선스가 활성화되었습니다!' 
+            message: 'License activated!' 
         };
     },
     
@@ -367,7 +367,7 @@ const License = {
         if (!licenseInfo.hasLicense) {
             return { 
                 valid: false, 
-                reason: '라이선스 키가 등록되지 않았습니다.',
+                reason: 'No license key registered.',
                 needActivation: true 
             };
         }
@@ -376,7 +376,7 @@ const License = {
         if (!this.validateKey(licenseInfo.licenseKey)) {
             return { 
                 valid: false, 
-                reason: '유효하지 않은 라이선스 키입니다.',
+                reason: 'Invalid license key.',
                 needActivation: true 
             };
         }
@@ -409,11 +409,11 @@ const License = {
 
     // 라이선스 해제
     deactivate() {
-        if (confirm('이 컴퓨터의 라이선스를 해제하시겠습니까?\n\n해제 후 다른 컴퓨터에서 같은 키로 등록할 수 있습니다.')) {
+        if (confirm('Deactivate the license on this computer?\n\nAfter deactivating, you can register the same key on another computer.')) {
             localStorage.removeItem('licenseKey');
             localStorage.removeItem('licenseDevice');
             localStorage.removeItem('licenseActivatedAt');
-            alert('라이선스가 해제되었습니다.');
+            alert('License deactivated.');
             return true;
         }
         return false;
@@ -439,15 +439,15 @@ function checkLicenseOnLoad() {
         document.body.innerHTML = `
             <div style="display: flex; align-items: center; justify-content: center; height: 100vh; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
                 <div style="background: white; padding: 40px; border-radius: 12px; text-align: center; max-width: 500px;">
-                    <h1 style="color: #f56565; margin-bottom: 20px;">⚠️ 라이선스 오류</h1>
+                    <h1 style="color: #f56565; margin-bottom: 20px;">⚠️ License Error</h1>
                     <p style="font-size: 18px; color: #2d3748; margin-bottom: 20px;">
-                        이 프로그램은 다른 컴퓨터에서 등록되었습니다.
+                        This program was registered on another computer.
                     </p>
                     <p style="color: #718096;">
                         ${result.reason}
                     </p>
                     <a href="license.html" style="display: inline-block; margin-top: 20px; padding: 12px 24px; background: #667eea; color: white; text-decoration: none; border-radius: 8px;">
-                        라이선스 관리
+                        Manage License
                     </a>
                 </div>
             </div>
@@ -470,7 +470,7 @@ function showLicenseActivation() {
         const message = document.getElementById('activation-message');
         
         if (!key) {
-            showMessage('라이선스 키를 입력하세요.', 'error');
+            showMessage('Please enter a license key.', 'error');
             return;
         }
         
@@ -479,13 +479,13 @@ function showLicenseActivation() {
             const result = License.activate(key);
             
             if (result.success) {
-                showMessage(result.message + ' 페이지를 새로고침합니다...', 'success');
+                showMessage(result.message + ' Reloading the page...', 'success');
                 setTimeout(() => location.reload(), 1500);
             } else {
                 showMessage(result.message, 'error');
             }
         } catch (e) {
-            showMessage('오류: ' + e.message, 'error');
+            showMessage('Error: ' + e.message, 'error');
             console.error(e);
         }
     };
@@ -516,10 +516,10 @@ function showLicenseActivation() {
                 <h1 style="margin-bottom: 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
                     ⚡ Recall Flow
                 </h1>
-                <h2 style="color: #2d3748; margin-bottom: 30px;">라이선스 활성화</h2>
+                <h2 style="color: #2d3748; margin-bottom: 30px;">Activate License</h2>
                 
                 <p style="color: #718096; margin-bottom: 20px; text-align: left;">
-                    라이선스 키를 입력하세요.
+                    Enter your license key.
                 </p>
                 
                 <input 
@@ -534,7 +534,7 @@ function showLicenseActivation() {
                     id="activate-btn"
                     style="width: 100%; padding: 15px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; margin-bottom: 10px;"
                 >
-                    활성화
+                    Activate
                 </button>
                 
                 <div id="activation-message" style="margin-top: 20px; padding: 15px; border-radius: 8px; display: none;"></div>
@@ -609,13 +609,13 @@ function createNavbar(activePage) {
 // 페이지 제목 가져오기 (tooltip용)
 function getPageTitle(pageName) {
     const titles = {
-        'index': '메인',
-        'study': '학습',
-        'boxes': '상자',
-        'backlog': '대기풀',
-        'decks': '덱 관리',
-        'settings': '설정',
-        'license': '라이선스'
+        'index': 'Home',
+        'study': 'Study',
+        'boxes': 'Boxes',
+        'backlog': 'Backlog',
+        'decks': 'Decks',
+        'settings': 'Settings',
+        'license': 'License'
     };
     return titles[pageName] || '';
 }
@@ -631,7 +631,7 @@ function switchDeck(deckName) {
 setInterval(() => {
     const result = License.check();
     if (!result.valid) {
-        alert('⚠️ 라이선스 오류: 프로그램이 종료됩니다.');
+        alert('⚠️ License error: the program will close.');
         window.location.href = 'license.html';
     }
 }, 60000);

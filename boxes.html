@@ -1,10 +1,10 @@
 <!-- ========== Recall Flow (무료 버전 - 덱 3개, 카드 10,000개 제한) ========== -->
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Recall Flow - 상자 시스템</title>
+    <title>Recall Flow - Box System</title>
     <link rel="stylesheet" href="styles.css">
     <style>
         .box-section {
@@ -156,9 +156,9 @@
             mainContent.id = 'main-content';
             
             mainContent.innerHTML = `
-                <h1 style="margin-bottom: 20px;">📦 상자 시스템</h1>
+                <h1 style="margin-bottom: 20px;">📦 Box System</h1>
                 <p style="color: #718096; margin-bottom: 30px;">
-                    각 상자 제목을 클릭하면 카드 목록을 볼 수 있습니다. 숫자가 클수록 더 잘 외운 카드입니다.
+                    Click a box title to see its cards. The higher the number, the better you know the cards.
                 </p>
                 
                 <div id="box1-section"></div>
@@ -170,11 +170,11 @@
 
             document.getElementById('app').appendChild(mainContent);
             
-            renderBoxSection('box1', '1단 상자', data.box1, data.settings.box1Size, '#667eea');
-            renderBoxSection('box2', '2단 상자', data.box2, data.settings.box2Size, '#764ba2');
-            renderBoxSection('box3', '3단 상자', data.box3, data.settings.box3Size, '#ed8936');
-            renderBoxSection('box4', '4단 상자', data.box4, data.settings.box4Size, '#f6ad55');
-            renderBoxSection('mastered', '✨ 완전 암기', data.mastered, null, '#48bb78');
+            renderBoxSection('box1', 'Box 1', data.box1, data.settings.box1Size, '#667eea');
+            renderBoxSection('box2', 'Box 2', data.box2, data.settings.box2Size, '#764ba2');
+            renderBoxSection('box3', 'Box 3', data.box3, data.settings.box3Size, '#ed8936');
+            renderBoxSection('box4', 'Box 4', data.box4, data.settings.box4Size, '#f6ad55');
+            renderBoxSection('mastered', '✨ Mastered', data.mastered, null, '#48bb78');
         }
 
         function renderBoxSection(boxId, title, cards, targetSize, color) {
@@ -187,8 +187,8 @@
                         <div style="flex: 1;">
                             <h2 style="margin-bottom: 5px;">${title}</h2>
                             <div style="font-size: 14px; opacity: 0.9;">
-                                ${cards.length}장${targetSize ? ` / ${targetSize}장` : ''} 
-                                ${targetSize && cards.length >= targetSize ? '✅ 확인 가능!' : ''}
+                                ${cards.length}${targetSize ? ` / ${targetSize}` : ''} cards 
+                                ${targetSize && cards.length >= targetSize ? '✅ Ready to review!' : ''}
                             </div>
                             ${targetSize ? `
                                 <div class="box-progress">
@@ -220,7 +220,7 @@
             const currentPage = boxPages[boxId];
             
             if (cards.length === 0) {
-                container.innerHTML = '<div class="empty-box">📭 아직 카드가 없습니다</div>';
+                container.innerHTML = '<div class="empty-box">📭 No cards yet</div>';
                 return;
             }
             
@@ -231,7 +231,7 @@
             
             let html = `
                 <div style="margin-bottom: 15px; color: #718096; font-size: 14px;">
-                    전체 <strong>${cards.length}</strong>장 중 <strong>${startIndex + 1}-${Math.min(endIndex, cards.length)}</strong>장 표시
+                    Showing <strong>${startIndex + 1}-${Math.min(endIndex, cards.length)}</strong> of <strong>${cards.length}</strong> cards
                 </div>
             `;
             
