@@ -1,21 +1,35 @@
 // ========== Recall Flow (무료 버전 - 덱 3개, 카드 10,000개 제한) ==========
 // Recall Flow - 공통 데이터 및 함수
 
+// 저장 공간: 영어 버전은 앞에 "rfen_"을 붙인 이름으로만 저장해서 프로 버전 데이터와 완전히 분리
+const AppStorage = {
+    PREFIX: 'rfen_',
+    getItem(key) { return localStorage.getItem(this.PREFIX + key); },
+    setItem(key, value) { localStorage.setItem(this.PREFIX + key, value); },
+    removeItem(key) { localStorage.removeItem(this.PREFIX + key); },
+    // 영어 버전 데이터만 지움 (다른 버전 데이터는 그대로)
+    clear() {
+        Object.keys(localStorage)
+            .filter(k => k.startsWith(this.PREFIX))
+            .forEach(k => localStorage.removeItem(k));
+    }
+};
+
 // 덱 관리
 const DeckManager = {
     // 현재 활성 덱 가져오기
     getCurrentDeck() {
-        return localStorage.getItem('currentDeck') || 'default';
+        return AppStorage.getItem('currentDeck') || 'default';
     },
     
     // 현재 덱 설정
     setCurrentDeck(deckName) {
-        localStorage.setItem('currentDeck', deckName);
+        AppStorage.setItem('currentDeck', deckName);
     },
     
     // 모든 덱 목록 가져오기
     getAllDecks() {
-        const decksJson = localStorage.getItem('deckList');
+        const decksJson = AppStorage.getItem('deckList');
         if (decksJson) {
             return JSON.parse(decksJson);
         }
@@ -31,7 +45,7 @@ const DeckManager = {
     
     // 덱 목록 저장
     saveDecks(decks) {
-        localStorage.setItem('deckList', JSON.stringify(decks));
+        AppStorage.setItem('deckList', JSON.stringify(decks));
     },
     
     // 화면에 보일 덱 이름 (예전에 저장된 한국어 기본 덱 이름은 영어로 보여줌, 저장값은 그대로)
@@ -64,7 +78,7 @@ const DeckManager = {
         
         // 새 덱의 빈 데이터 생성
         const emptyData = RecallFlow.getDefaultData();
-        localStorage.setItem('recallFlowData_' + name, JSON.stringify(emptyData));
+        AppStorage.setItem('recallFlowData_' + name, JSON.stringify(emptyData));
         
         return name;
     },
@@ -83,7 +97,7 @@ const DeckManager = {
         }
         
         this.saveDecks(filtered);
-        localStorage.removeItem('recallFlowData_' + deckName);
+        AppStorage.removeItem('recallFlowData_' + deckName);
         
         // 현재 덱이 삭제된 경우 기본 덱으로 전환
         if (this.getCurrentDeck() === deckName) {
@@ -142,7 +156,7 @@ const DeckManager = {
     // 덱 통계 가져오기
     getDeckStats(deckName) {
         const key = deckName === 'default' ? 'recallFlowData' : 'recallFlowData_' + deckName;
-        const saved = localStorage.getItem(key);
+        const saved = AppStorage.getItem(key);
         
         if (!saved) {
             return {
@@ -194,7 +208,7 @@ const RecallFlow = {
     loadData() {
         const currentDeck = DeckManager.getCurrentDeck();
         const key = currentDeck === 'default' ? 'recallFlowData' : 'recallFlowData_' + currentDeck;
-        const saved = localStorage.getItem(key);
+        const saved = AppStorage.getItem(key);
         if (saved) {
             try {
                 return JSON.parse(saved);
@@ -242,7 +256,7 @@ const RecallFlow = {
         
         const currentDeck = DeckManager.getCurrentDeck();
         const key = currentDeck === 'default' ? 'recallFlowData' : 'recallFlowData_' + currentDeck;
-        localStorage.setItem(key, JSON.stringify(data));
+        AppStorage.setItem(key, JSON.stringify(data));
         return true;
     },
 
@@ -251,8 +265,8 @@ const RecallFlow = {
         if (confirm('Are you sure you want to reset all data? This cannot be undone.')) {
             const currentDeck = DeckManager.getCurrentDeck();
             const key = currentDeck === 'default' ? 'recallFlowData' : 'recallFlowData_' + currentDeck;
-            localStorage.removeItem(key);
-            localStorage.removeItem('licenseDevice');
+            AppStorage.removeItem(key);
+            AppStorage.removeItem('licenseDevice');
             alert('✅ All data has been reset!');
             return true;
         }
@@ -318,9 +332,9 @@ const License = {
     
     // 라이선스 정보 가져오기
     getLicenseInfo() {
-        const licenseKey = localStorage.getItem('licenseKey');
-        const deviceId = localStorage.getItem('licenseDevice');
-        const activatedAt = localStorage.getItem('licenseActivatedAt');
+        const licenseKey = AppStorage.getItem('licenseKey');
+        const deviceId = AppStorage.getItem('licenseDevice');
+        const activatedAt = AppStorage.getItem('licenseActivatedAt');
         
         return {
             hasLicense: !!licenseKey,
@@ -341,9 +355,9 @@ const License = {
         
         const deviceId = this.getDeviceId();
         
-        localStorage.setItem('licenseKey', key.trim());
-        localStorage.setItem('licenseDevice', deviceId);
-        localStorage.setItem('licenseActivatedAt', new Date().toISOString());
+        AppStorage.setItem('licenseKey', key.trim());
+        AppStorage.setItem('licenseDevice', deviceId);
+        AppStorage.setItem('licenseActivatedAt', new Date().toISOString());
         
         return { 
             success: true, 
@@ -417,9 +431,9 @@ const License = {
     // 라이선스 해제
     deactivate() {
         if (confirm('Deactivate the license on this computer?\n\nAfter deactivating, you can register the same key on another computer.')) {
-            localStorage.removeItem('licenseKey');
-            localStorage.removeItem('licenseDevice');
-            localStorage.removeItem('licenseActivatedAt');
+            AppStorage.removeItem('licenseKey');
+            AppStorage.removeItem('licenseDevice');
+            AppStorage.removeItem('licenseActivatedAt');
             alert('License deactivated.');
             return true;
         }

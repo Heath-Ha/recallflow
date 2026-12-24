@@ -223,9 +223,9 @@
 
         function deactivateLicense() {
             if (confirm('Deactivate the license on this computer?\n\nAfter deactivating, you can register the same key on another computer.')) {
-                localStorage.removeItem('licenseKey');
-                localStorage.removeItem('licenseDevice');
-                localStorage.removeItem('licenseActivatedAt');
+                AppStorage.removeItem('licenseKey');
+                AppStorage.removeItem('licenseDevice');
+                AppStorage.removeItem('licenseActivatedAt');
                 
                 // 즉시 라이선스 입력 화면으로 이동
                 if (typeof showLicenseActivation === 'function') {
