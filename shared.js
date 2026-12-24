@@ -34,6 +34,13 @@ const DeckManager = {
         localStorage.setItem('deckList', JSON.stringify(decks));
     },
     
+    // 화면에 보일 덱 이름 (예전에 저장된 한국어 기본 덱 이름은 영어로 보여줌, 저장값은 그대로)
+    getDisplayName(deck) {
+        if (!deck) return 'Default Deck';
+        if (deck.name === 'default' && deck.displayName === '\uAE30\uBCF8 \uB371') return 'Default Deck';
+        return deck.displayName;
+    },
+    
     // 새 덱 생성
     createDeck(displayName) {
         const decks = this.getAllDecks();
@@ -588,7 +595,7 @@ function createNavbar(activePage) {
                 <select id="deck-selector" onchange="switchDeck(this.value)" style="padding: 6px 12px; border: 2px solid #e2e8f0; border-radius: 6px; font-size: 14px; cursor: pointer; max-width: 150px;">
                     ${allDecks.map(deck => `
                         <option value="${deck.name}" ${deck.name === currentDeck ? 'selected' : ''}>
-                            ${deck.displayName}
+                            ${DeckManager.getDisplayName(deck)}
                         </option>
                     `).join('')}
                 </select>

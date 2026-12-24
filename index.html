@@ -51,7 +51,7 @@
         }
 
         function renderDashboard(stats, deckInfo) {
-            const deckName = deckInfo ? deckInfo.displayName : 'Default Deck';
+            const deckName = DeckManager.getDisplayName(deckInfo);
             
             const mainContent = document.createElement('div');
             mainContent.className = 'main-content';
