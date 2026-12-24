@@ -1,10 +1,10 @@
-<!-- ========== Recall Flow Free (무료 버전) ========== -->
+<!-- ========== Recall Flow Pro (무제한 버전) ========== -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Recall Flow Free - Study</title>
+    <title>Recall Flow Pro - Study</title>
     <link rel="stylesheet" href="styles.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <style>
@@ -455,6 +455,7 @@
                 <div class="stat-item">📚 Backlog: <strong id="backlog-count">0</strong></div>
                 <div class="stat-item">🎯 Studying now: <strong id="current-count">0</strong>/3</div>
                 <div class="stat-item">✅ Mastered: <strong id="mastered-count">0</strong></div>
+                <div class="stat-item" style="cursor: pointer; background: #764ba2; color: white;" onclick="toggleFullscreen();" id="fullscreen-btn">⛶ Full Screen</div>
                 <div class="stat-item" style="cursor: pointer; background: #4299e1; color: white;" onclick="openSettings();">⚙️ Settings</div>
                 <div class="stat-item" style="cursor: pointer; background: #f56565; color: white;" onclick="resetAllData();">🗑️ Reset</div>
             </div>
@@ -556,18 +557,28 @@
         // verifyingStage와 verifyIndex는 더 이상 사용하지 않음 - 실시간 배열 사용
         
         // 카드 추가
+        // 전체 카드 수 (개수 제한 확인용)
+        function totalCardsInSystem() {
+            return ['backlog', 'currentStudy', 'stage1', 'stage2', 'stage3', 'box1', 'box2', 'box3', 'box4', 'mastered']
+                .reduce((sum, k) => sum + (system[k] ? system[k].length : 0), 0);
+        }
+        
         function addCards() {
             const input = document.getElementById('cards-input');
             const lines = input.value.trim().split('\n');
+            const newCards = [];
             
             lines.forEach(line => {
                 if (line.trim() && line.includes('|')) {
                     const [front, back] = line.split('|').map(s => s.trim());
                     if (front && back) {
-                        system.backlog.push({ front, back, id: Date.now() + Math.random() });
+                        newCards.push({ front, back, id: Date.now() + Math.random() });
                     }
                 }
             });
+            
+            if (!License.canAddCards(totalCardsInSystem(), newCards.length)) return;
+            system.backlog.push(...newCards);
             
             input.value = '';
             updateDisplay();
@@ -593,17 +604,22 @@
                     const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
                     const rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
                     
-                    let addedCount = 0;
+                    const newCards = [];
                     rows.forEach(row => {
                         if (row.length >= 2 && row[0] && row[1]) {
                             const front = String(row[0]).trim();
                             const back = String(row[1]).trim();
                             if (front && back) {
-                                system.backlog.push({ front, back, id: Date.now() + Math.random() });
-                                addedCount++;
+                                newCards.push({ front, back, id: Date.now() + Math.random() });
                             }
                         }
                     });
+                    if (!License.canAddCards(totalCardsInSystem(), newCards.length)) {
+                        fileInput.value = '';
+                        return;
+                    }
+                    system.backlog.push(...newCards);
+                    const addedCount = newCards.length;
                     
                     alert(`✅ Added ${addedCount} cards!`);
                     fileInput.value = '';
@@ -793,6 +809,11 @@
                 document.getElementById('study-area').innerHTML = `
                     <div class="stage-label">${stageName}</div>
                     <div style="position: relative; width: 100%; max-width: 800px; margin: 0 auto;">
+                        <button onclick="event.stopPropagation(); TTS.speak('${isFlipped ? currentCard.back.replace(/'/g, "\\'") : currentCard.front.replace(/'/g, "\\'")}', {force: true})" 
+                                style="position: absolute; top: -10px; right: 20px; background: rgba(255,255,255,0.95); border: 2px solid #667eea; font-size: 16px; cursor: pointer; border-radius: 50%; width: 40px; height: 40px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); display: flex; align-items: center; justify-content: center; z-index: 10;" 
+                                title="Listen">
+                            🔊
+                        </button>
                         <div style="min-height: 35px;"></div>
                         <div class="circular-cards">
                             ${cards.length > 1 ? `
@@ -861,6 +882,11 @@
                 document.getElementById('study-area').innerHTML = `
                     <div class="stage-label">${stageName}</div>
                     <div style="position: relative; width: 100%; max-width: 800px; margin: 0 auto;">
+                        <button onclick="event.stopPropagation(); TTS.speak('${isFlipped ? currentCard.back.replace(/'/g, "\\'") : currentCard.front.replace(/'/g, "\\'")}', {force: true})" 
+                                style="position: absolute; top: -10px; right: 20px; background: rgba(255,255,255,0.95); border: 2px solid #667eea; font-size: 16px; cursor: pointer; border-radius: 50%; width: 40px; height: 40px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); display: flex; align-items: center; justify-content: center; z-index: 10;" 
+                                title="Listen">
+                            🔊
+                        </button>
                         <div style="display: flex; align-items: center; justify-content: center;">
                             ${smallCardsHTML}
                         </div>
@@ -901,6 +927,11 @@
                 <div class="stage-label">${stageName}</div>
                 ${progressHTML}
                 <div style="position: relative; width: 100%; max-width: 520px; margin: 0 auto;">
+                    <button onclick="event.stopPropagation(); TTS.speak('${isFlipped ? currentCard.back.replace(/'/g, "\\'") : currentCard.front.replace(/'/g, "\\'")}', {force: true})" 
+                            style="position: absolute; top: -45px; right: 0; background: rgba(255,255,255,0.95); border: 2px solid #667eea; font-size: 16px; cursor: pointer; border-radius: 50%; width: 40px; height: 40px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); display: flex; align-items: center; justify-content: center; z-index: 10;" 
+                            title="Listen">
+                        🔊
+                    </button>
                     <div class="flashcard ${isFlipped ? 'flipped' : ''}" onclick="flipCard()">
                         ${isFlipped ? `
                             <div class="card-label">Back</div>
@@ -929,7 +960,9 @@
             
             // 자동 발음 (설정에서 활성화한 경우)
             if (isFlipped && TTS.getSettings().autoPlay && currentCard) {
-                setTimeout(() => {}, 100);
+                setTimeout(() => {
+                    TTS.speak(currentCard.back);
+                }, 100);
             }
         }
         
@@ -1480,7 +1513,8 @@
         
         // 글씨 크기 설정 적용
         function applyFontSize() {
-            const fontSize = settings.fontSize || 28;
+            // 카드 글자크기 조절은 프로 전용 (잠기면 기본 크기)
+            const fontSize = License.isPro() ? (settings.fontSize || 28) : 28;
             console.log('📝 Applying font size:', fontSize + 'px');
             const style = document.createElement('style');
             style.id = 'custom-font-size';
@@ -1533,10 +1567,68 @@
                     e.preventDefault();
                     answerCorrect(); // 안다 (언제든지 가능)
                     break;
+                    
+                case 's':           // S키
+                case 'S':           // S키 (대문자)
+                case 'ArrowUp':     // ↑
+                    e.preventDefault();
+                    // 앞면/뒷면 구분해서 읽기
+                    if (isFlipped) {
+                        TTS.speak(currentCard.back, {force: true}); // 뒷면 읽기
+                    } else {
+                        TTS.speak(currentCard.front, {force: true}); // 앞면 읽기
+                    }
+                    break;
             }
         });
-        
-        console.log('⌨️ Keyboard shortcuts: Space/↓ (flip), 1/← (don\'t know), 2/→ (know)');
+        // 📱 터치 스와이프 (왼쪽=모른다, 오른쪽=안다)
+        let touchStartX = 0;
+        let touchStartY = 0;
+
+        document.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+            touchStartY = e.changedTouches[0].screenY;
+        }, { passive: true });
+
+        document.addEventListener('touchend', (e) => {
+            if (!currentCard) return;
+
+            const touchEndX = e.changedTouches[0].screenX;
+            const touchEndY = e.changedTouches[0].screenY;
+            const deltaX = touchEndX - touchStartX;
+            const deltaY = touchEndY - touchStartY;
+
+            const SWIPE_THRESHOLD = 60; // 최소 스와이프 거리(px)
+
+            // 세로로 더 많이 움직였다면 스크롤로 보고 무시
+            if (Math.abs(deltaY) > Math.abs(deltaX)) return;
+
+            if (deltaX <= -SWIPE_THRESHOLD) {
+                answerWrong();   // 왼쪽으로 밀기 = 모른다
+            } else if (deltaX >= SWIPE_THRESHOLD) {
+                answerCorrect(); // 오른쪽으로 밀기 = 안다
+            }
+        }, { passive: true });
+        console.log('⌨️ Keyboard shortcuts: Space/↓ (flip), ↑/S (speak), 1/← (don\'t know), 2/→ (know)');
+        // 🖥️ 전체화면 토글
+        function toggleFullscreen() {
+            if (!License.requirePro('Full-screen study')) return;
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => {
+                    alert('Could not switch to full screen: ' + err.message);
+                });
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+        // 전체화면 상태에 따라 버튼 글자 바꾸기
+        document.addEventListener('fullscreenchange', () => {
+            const btn = document.getElementById('fullscreen-btn');
+            if (btn) {
+                btn.textContent = document.fullscreenElement ? '⛶ Exit Full Screen' : '⛶ Full Screen';
+            }
+        });
     </script>
 </body>
 </html>

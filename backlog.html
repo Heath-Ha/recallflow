@@ -1,10 +1,10 @@
-<!-- ========== Recall Flow (무료 버전 - 덱 3개, 카드 10,000개 제한) ========== -->
+<!-- ========== Recall Flow Pro (무제한 버전) ========== -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Recall Flow - Backlog</title>
+    <title>Recall Flow Pro - Backlog</title>
     <link rel="stylesheet" href="styles.css">
     <style>
         .backlog-controls {
@@ -172,6 +172,9 @@
                     <button class="btn btn-secondary" onclick="shuffleCards()">
                         🔀 Shuffle
                     </button>
+                    <button class="btn btn-primary" onclick="flipAllCards()">
+                        ↔️ Swap All Front/Back
+                    </button>
                     <button class="btn btn-danger" onclick="clearAllBacklog()">
                         🗑️ Delete All
                     </button>
@@ -230,6 +233,7 @@
                                 <td>${escapeHtml(card.front)}</td>
                                 <td>${escapeHtml(card.back)}</td>
                                 <td class="action-cell">
+                                    <button class="edit-btn" onclick="flipCard('${card.id}')" title="Swap front/back">↔️</button>
                                     <button class="edit-btn" onclick="editCard('${card.id}')" title="Edit">✏️</button>
                                     <button class="delete-btn" onclick="deleteCard('${card.id}')" title="Delete">🗑️</button>
                                 </td>
@@ -325,7 +329,37 @@
             }
         }
 
+        function flipCard(id) {
+            if (!License.requirePro('Card front/back swap')) return;
+            const card = currentData.backlog.find(c => c.id == id);
+            if (!card) return;
 
+            // 앞면과 뒷면 바꾸기
+            const temp = card.front;
+            card.front = card.back;
+            card.back = temp;
+
+            RecallFlow.saveData(currentData);
+            filteredCards = [...currentData.backlog];
+            updateCardList();
+        }
+
+        function flipAllCards() {
+            if (!License.requirePro('Card front/back swap')) return;
+            if (confirm(`Swap the front and back of all ${currentData.backlog.length} cards in the backlog?`)) {
+                currentData.backlog.forEach(card => {
+                    const temp = card.front;
+                    card.front = card.back;
+                    card.back = temp;
+                });
+
+                RecallFlow.saveData(currentData);
+                filteredCards = [...currentData.backlog];
+                updateCardList();
+                
+                alert('✅ Front and back swapped on all cards!');
+            }
+        }
 
         function clearAllBacklog() {
             if (confirm('Are you sure you want to delete all cards in the backlog?')) {

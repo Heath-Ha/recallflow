@@ -1,10 +1,10 @@
-<!-- ========== Recall Flow (무료 버전 - 덱 3개, 카드 10,000개 제한) ========== -->
+<!-- ========== Recall Flow Pro (무제한 버전) ========== -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Recall Flow - Settings</title>
+    <title>Recall Flow Pro - Settings</title>
     <link rel="stylesheet" href="styles.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
@@ -98,6 +98,103 @@ cat|chat"></textarea>
                     </button>
                 </div>
 
+                <!-- 카드 표시 설정 -->
+                <div class="card">
+                    <h2 class="card-title">🔤 Card Display</h2>
+                    <p style="color: #718096; font-size: 14px; margin-bottom: 20px;">
+                        Adjust the card font size on the study screen.
+                    </p>
+
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Card font size (px)</label>
+                            <input type="number" id="font-size" value="${data.settings.fontSize || 28}" min="20" max="144" step="2">
+                            <small style="display: block; margin-top: 5px; color: #718096;">Recommended: 24-72px</small>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-success" onclick="saveFontSize()" style="margin-top: 20px;">
+                        💾 Save
+                    </button>
+                </div>
+
+                <!-- TTS 음성 설정 -->
+                <div class="card">
+                    <h2 class="card-title">🔊 Text-to-Speech</h2>
+                    <p style="color: #718096; font-size: 14px; margin-bottom: 20px;">
+                        Reads card text out loud (using your browser's built-in TTS).
+                    </p>
+
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                        <div>
+                            <label style="display: flex; align-items: center; gap: 10px;">
+                                <input type="checkbox" id="tts-enabled" ${TTS.getSettings().enabled ? 'checked' : ''}>
+                                <span style="font-weight: bold;">Enable text-to-speech</span>
+                            </label>
+                        </div>
+                        
+                        <div>
+                            <label style="display: flex; align-items: center; gap: 10px;">
+                                <input type="checkbox" id="tts-autoplay" ${TTS.getSettings().autoPlay ? 'checked' : ''}>
+                                <span style="font-weight: bold;">Auto-play (when flipping a card)</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 15px;">
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Language</label>
+                            <select id="tts-language" style="width: 100%; padding: 8px; border: 2px solid #e2e8f0; border-radius: 6px;">
+                                <option value="auto" ${TTS.getSettings().language === 'auto' ? 'selected' : ''}>Auto-detect</option>
+                                <option value="ko-KR" ${TTS.getSettings().language === 'ko-KR' ? 'selected' : ''}>Korean</option>
+                                <option value="en-US" ${TTS.getSettings().language === 'en-US' ? 'selected' : ''}>English (US)</option>
+                                <option value="en-GB" ${TTS.getSettings().language === 'en-GB' ? 'selected' : ''}>English (UK)</option>
+                                <option value="ja-JP" ${TTS.getSettings().language === 'ja-JP' ? 'selected' : ''}>Japanese</option>
+                                <option value="zh-CN" ${TTS.getSettings().language === 'zh-CN' ? 'selected' : ''}>Chinese (Simplified)</option>
+                                <option value="es-ES" ${TTS.getSettings().language === 'es-ES' ? 'selected' : ''}>Spanish</option>
+                                <option value="fr-FR" ${TTS.getSettings().language === 'fr-FR' ? 'selected' : ''}>French</option>
+                                <option value="de-DE" ${TTS.getSettings().language === 'de-DE' ? 'selected' : ''}>German</option>
+                                <option value="it-IT" ${TTS.getSettings().language === 'it-IT' ? 'selected' : ''}>Italian</option>
+                                <option value="ru-RU" ${TTS.getSettings().language === 'ru-RU' ? 'selected' : ''}>Russian</option>
+                                <option value="id-ID" ${TTS.getSettings().language === 'id-ID' ? 'selected' : ''}>Indonesian</option>
+                                <option value="th-TH" ${TTS.getSettings().language === 'th-TH' ? 'selected' : ''}>Thai</option>
+                                <option value="vi-VN" ${TTS.getSettings().language === 'vi-VN' ? 'selected' : ''}>Vietnamese</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Speed: <span id="rate-value">${TTS.getSettings().rate.toFixed(1)}x</span></label>
+                            <input type="range" id="tts-rate" min="0.5" max="2.0" step="0.1" value="${TTS.getSettings().rate}" 
+                                   style="width: 100%;" oninput="document.getElementById('rate-value').textContent = this.value + 'x'">
+                            <small style="display: block; margin-top: 5px; color: #718096;">Slower ← → Faster</small>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 15px; padding: 15px; background: #f7fafc; border-radius: 8px;">
+                        <p style="margin-bottom: 10px; font-weight: bold;">🎧 Test:</p>
+                        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                            <button class="btn btn-secondary" onclick="testTTS('Hello, this is a test.')">
+                                English Test
+                            </button>
+                            <button class="btn btn-secondary" onclick="testTTS('\uC548\uB155\uD558\uC138\uC694, \uD14C\uC2A4\uD2B8\uC785\uB2C8\uB2E4.')">
+                                Korean Test
+                            </button>
+                            <button class="btn btn-secondary" onclick="testTTS('こんにちは、テストです。')">
+                                Japanese Test
+                            </button>
+                            <button class="btn btn-secondary" onclick="testTTS('你好，这是测试。')">
+                                Chinese Test
+                            </button>
+                            <button class="btn btn-danger" onclick="TTS.stop()">
+                                🔇 Stop
+                            </button>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-success" onclick="saveTTSSettings()" style="margin-top: 20px;">
+                        💾 Save
+                    </button>
+                </div>
 
                 <!-- 데이터 관리 -->
                 <div class="card">
@@ -184,7 +281,10 @@ cat|chat"></textarea>
                         }
                     });
 
-                    RecallFlow.saveData(data);
+                    if (RecallFlow.saveData(data) === false) {
+                        fileInput.value = '';
+                        return;
+                    }
                     alert(`✅ ${addedCount} cards added!`);
                     fileInput.value = '';
                 } catch (error) {
@@ -207,11 +307,39 @@ cat|chat"></textarea>
             alert('✅ Settings saved!');
         }
 
+        function saveFontSize() {
+            if (!License.requirePro('Card font size')) return;
+            const data = RecallFlow.loadData();
+            
+            data.settings.fontSize = parseInt(document.getElementById('font-size').value) || 28;
 
+            RecallFlow.saveData(data);
+            alert('✅ Font size saved! Reload the study screen to apply it.');
+        }
 
+        function saveTTSSettings() {
+            if (!License.requirePro('Text-to-speech (TTS)')) return;
+            TTS.saveSetting('ttsEnabled', document.getElementById('tts-enabled').checked);
+            TTS.saveSetting('ttsAutoPlay', document.getElementById('tts-autoplay').checked);
+            TTS.saveSetting('ttsLanguage', document.getElementById('tts-language').value);
+            TTS.saveSetting('ttsRate', document.getElementById('tts-rate').value);
+            
+            alert('✅ Text-to-speech settings saved!');
+        }
+
+        function testTTS(text) {
+            const settings = {
+                language: document.getElementById('tts-language').value,
+                rate: parseFloat(document.getElementById('tts-rate').value),
+                force: true
+            };
+            
+            TTS.speak(text, settings);
+        }
 
         function exportData() {
             const data = RecallFlow.loadData();
+            Object.assign(data, License.getBackupMeta());
             const json = JSON.stringify(data, null, 2);
             const blob = new Blob([json], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
@@ -231,7 +359,10 @@ cat|chat"></textarea>
                 try {
                     const imported = JSON.parse(e.target.result);
                     if (confirm('Overwrite your existing data?')) {
-                        RecallFlow.saveData(imported);
+                        // 백업 파일의 첫 사용 날짜가 더 이르면 그 날짜를 사용
+                        License.mergeBackupMeta(imported);
+                        ['firstUsedAt', 'thanksCount', 'thanksLastAt', 'bonusUntil'].forEach(k => delete imported[k]);
+                        if (RecallFlow.saveData(imported) === false) return;
                         alert('✅ Data imported!');
                         location.reload();
                     }

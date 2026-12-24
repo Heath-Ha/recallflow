@@ -1,4 +1,4 @@
-<!-- ========== Recall Flow (무료 버전 - 덱 3개, 카드 10,000개 제한) ========== -->
+<!-- ========== Recall Flow Pro (무제한 버전) ========== -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="A flashcard memorization app based on the scientific Leitner system">
     <meta name="theme-color" content="#667eea">
-    <title>Recall Flow - Home</title>
+    <title>Recall Flow Pro - Home</title>
     
     <!-- PWA -->
     <link rel="manifest" href="manifest.json">
@@ -51,14 +51,14 @@
         }
 
         function renderDashboard(stats, deckInfo) {
-            const deckName = DeckManager.getDisplayName(deckInfo);
+            const deckName = deckInfo ? deckInfo.displayName : 'Default Deck';
             
             const mainContent = document.createElement('div');
             mainContent.className = 'main-content';
             mainContent.innerHTML = `
                 <div style="text-align: center; padding: 40px 0;">
                     <h1 style="font-size: 48px; margin-bottom: 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">
-                        ⚡ Recall Flow
+                        <span style="color: #ff69b4;">🧠</span> Recall Flow Pro
                     </h1>
                     <p style="font-size: 20px; color: #718096; margin-bottom: 10px;">
                         Instant Repetition Memory System
