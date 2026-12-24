@@ -217,7 +217,7 @@ cat|chat"></textarea>
                     </div>
                     <p style="margin-top: 10px; color: #718096; font-size: 14px;">
                         • Reset Current Deck: deletes only this deck's cards<br>
-                        • Full Reset: deletes all decks and license info
+                        • Full Reset: deletes the cards and settings in every deck (your license key is kept)
                     </p>
                 </div>
             `;
@@ -374,18 +374,19 @@ cat|chat"></textarea>
         }
 
         function resetAllData() {
+            if (!License.hasValidKey()) { alert('🔒 Reset is available after you register a license key.'); return; }
             if (RecallFlow.resetAll()) {
                 location.reload();
             }
         }
 
         function completeReset() {
+            if (!License.hasValidKey()) { alert('🔒 Reset is available after you register a license key.'); return; }
             const confirmed = confirm(
                 '⚠️ Full Reset Warning ⚠️\n\n' +
                 'The following will all be deleted:\n\n' +
                 '• Card data in every deck\n' +
                 '• All study progress\n' +
-                '• License info\n' +
                 '• All settings\n\n' +
                 'Are you sure you want to do a full reset?'
             );
@@ -401,8 +402,13 @@ cat|chat"></textarea>
             
             if (doubleCheck) {
                 // localStorage 완전 삭제
-                AppStorage.clear();
-                alert('✅ All data has been deleted.\nGoing to the license screen.');
+                // 이 앱의 카드·덱·설정만 삭제 (라이선스 키, 첫 사용 날짜, 감사 키 기록은 유지)
+                const keep = ['licenseKey', 'licenseDevice', 'licenseActivatedAt', 'firstUsedAt', 'thanksCount', 'thanksLastAt', 'bonusUntil']
+                    .map(k => AppStorage.PREFIX + k);
+                Object.keys(localStorage)
+                    .filter(k => k.startsWith(AppStorage.PREFIX) && !keep.includes(k))
+                    .forEach(k => localStorage.removeItem(k));
+                alert('✅ All cards and settings have been deleted.');
                 location.reload();
             }
         }
