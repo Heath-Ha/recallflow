@@ -86,8 +86,8 @@
                 <div class="license-card">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
                         <h2 style="margin: 0;">License Status</h2>
-                        <span class="status-badge ${checkResult.valid ? 'status-active' : 'status-inactive'}">
-                            ${checkResult.valid ? '✅ Active' : '❌ Inactive'}
+                        <span class="status-badge status-active">
+                            ✅ Active
                         </span>
                     </div>
 
@@ -101,12 +101,9 @@
                             </div>
                         </div>
                     ` : `
-                        <div style="background: #fff5f5; border: 2px solid #fc8181; border-radius: 8px; padding: 15px; margin-bottom: 20px;">
-                            <div style="color: #742a2a; font-weight: bold; margin-bottom: 5px;">
-                                ⚠️ License Error
-                            </div>
-                            <div style="color: #e53e3e; font-size: 14px;">
-                                ${checkResult.reason || 'Unknown error'}
+                        <div style="background: #f0fff4; border: 2px solid #9ae6b4; border-radius: 8px; padding: 15px; margin-bottom: 20px;">
+                            <div style="color: #22543d; font-weight: bold;">
+                                ✅ Active · All features available.
                             </div>
                         </div>
                     `}
@@ -115,7 +112,7 @@
                         <div class="info-row">
                             <span class="info-label">License Key</span>
                             <span class="info-value">
-                                ${licenseInfo.licenseKey ? '*'.repeat(licenseInfo.licenseKey.length) : 'Not registered'}
+                                ${checkResult.valid ? '*'.repeat(licenseInfo.licenseKey.length) : 'Free license'}
                             </span>
                         </div>
                         <div class="info-row">
@@ -125,13 +122,13 @@
                         <div class="info-row">
                             <span class="info-label">Registered Device ID</span>
                             <span class="info-value">
-                                ${licenseInfo.registeredDevice ? licenseInfo.registeredDevice.substring(0, 20) + '...' : 'Not registered'}
+                                ${checkResult.valid && licenseInfo.registeredDevice ? licenseInfo.registeredDevice.substring(0, 20) : licenseInfo.deviceId.substring(0, 20)}...
                             </span>
                         </div>
                         <div class="info-row">
                             <span class="info-label">Activated On</span>
                             <span class="info-value">
-                                ${licenseInfo.activatedAt ? new Date(licenseInfo.activatedAt).toLocaleString('en-US') : 'None'}
+                                ${new Date(checkResult.valid && licenseInfo.activatedAt ? licenseInfo.activatedAt : License.getFirstUsedAt()).toLocaleString('en-US')}
                             </span>
                         </div>
                         ${licenseInfo.fullKey && checkResult.valid ? `
@@ -147,6 +144,7 @@
                             <span class="info-value">${getBrowserInfo()}</span>
                         </div>
                     </div>
+                    <p style="margin-top: 12px; font-size: 12px; color: #718096;">※ License terms may change in the future.</p>
                 </div>
 
                 <!-- 사용 안내 -->
