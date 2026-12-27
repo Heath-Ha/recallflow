@@ -49,7 +49,7 @@ const DeckManager = {
     },
     
     // 새 덱 생성
-    createDeck(displayName) {
+    createDeck(displayName, extra) {
         const decks = this.getAllDecks();
         
         // 키 없이 30일이 지나면 덱 개수 제한
@@ -59,13 +59,14 @@ const DeckManager = {
             return null;
         }
         
-        const name = 'deck_' + Date.now();
+        let name = 'deck_' + Date.now();
+        while (decks.some(d => d.name === name)) name += '_';
         
-        decks.push({
+        decks.push(Object.assign({
             name: name,
             displayName: displayName,
             createdAt: new Date().toISOString()
-        });
+        }, extra || {}));
         
         this.saveDecks(decks);
         
@@ -115,6 +116,16 @@ const DeckManager = {
         return { success: true };
     },
     
+    // Reading (TTS) language per deck ('' = default)
+    setDeckTts(deckName, lang) {
+        const decks = this.getAllDecks();
+        const deck = decks.find(d => d.name === deckName);
+        if (!deck) return false;
+        if (lang) deck.ttsLang = lang; else delete deck.ttsLang;
+        this.saveDecks(decks);
+        return true;
+    },
+
     // 덱 정보 가져오기
     getDeckInfo(deckName) {
         const decks = this.getAllDecks();
@@ -877,6 +888,71 @@ const TTS = {
     },
     
     // 음성 중지
+    // Reading language per deck ('' = default)
+    DECK_LANGS: [
+        ['', 'Default (global setting)'],
+        ['ko-KR', 'Korean'],
+        ['en-US', 'English (US)'],
+        ['en-GB', 'English (UK)'],
+        ['zh-CN', 'Chinese (Simplified)'],
+        ['ja-JP', 'Japanese'],
+        ['es-ES', 'Spanish'],
+        ['ru-RU', 'Russian']
+    ],
+
+    // Meaning language of a Korean basic deck → speech language
+    MEANING_LANGS: { en: 'en-US', zh: 'zh-CN', ja: 'ja-JP', es: 'es-ES', ru: 'ru-RU' },
+
+    // Basic deck (added with the Basic decks buttons) → front language
+    basicDeckLang(deck) {
+        if (!deck) return '';
+        const id = deck.basicDeckId || '';
+        if (id.startsWith('ko-')) return 'ko-KR';
+        return '';
+    },
+
+    // Back language of a Korean basic deck (from its id, e.g. ko-A-es)
+    basicBackLang(deck) {
+        const id = (deck && deck.basicDeckId) || '';
+        const m = id.match(/^ko-[A-Z]-([a-z]{2})$/);
+        return m ? (this.MEANING_LANGS[m[1]] || '') : '';
+    },
+
+    // Current deck's reading language: chosen for the deck > basic deck kind > '' (global setting)
+    getDeckLang() {
+        const deck = DeckManager.getDeckInfo(DeckManager.getCurrentDeck());
+        const b = this.basicDeckLang(deck);
+        const backLang = this.basicBackLang(deck);
+        if (deck && deck.ttsLang) return { lang: deck.ttsLang, basic: !!b, backLang: '' };
+        return { lang: b, basic: !!b, backLang };
+    },
+
+    // Read one side of a card (uses the deck's language)
+    speakCard(card, side, options = {}) {
+        if (!card) return;
+        const { lang, basic, backLang } = this.getDeckLang();
+        const front = String(card.front || '');
+        const back = String(card.back || '');
+        // Drop text in parentheses (hints such as "(after -고)")
+        const plain = t => t.replace(/\s*[(（][^)）]*[)）]/g, '').replace(/~/g, '').trim();
+
+        if (!lang) {
+            return this.speak(side === 'back' ? back : front, options);
+        }
+        if (side === 'front') {
+            return this.speak(basic ? plain(front) : front, { ...options, language: lang });
+        }
+        // Back side
+        if (basic && backLang) {
+            return this.speak(plain(back), { ...options, language: backLang });
+        }
+        if (basic) {
+            return this.speak(back, { ...options, language: 'auto' });
+        }
+        // Your own decks: back follows the global setting
+        return this.speak(back, options);
+    },
+
     stop() {
         speechSynthesis.cancel();
     },

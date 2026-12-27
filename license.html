@@ -162,6 +162,15 @@
                     <a class="btn btn-secondary" href="recall-flow-manual-en.pdf" download="Recall Flow User Guide.pdf" style="display: inline-block; margin-top: 12px; text-decoration: none;">📄 Download User Guide</a>
                 </div>
 
+                <!-- Basic decks -->
+                <div class="license-card">
+                    <h2 style="margin-bottom: 15px; color: #667eea;">📚 Basic decks</h2>
+                    <p style="color: #718096; font-size: 14px; margin-bottom: 10px;">
+                        <strong>Add deck</strong> creates the deck right away. <strong>Excel</strong> downloads the card list as an Excel file.
+                    </p>
+                    ${renderBasicDecks()}
+                </div>
+
                     </div>
                 </div>
 
@@ -203,6 +212,147 @@
             `;
 
             document.getElementById('app').appendChild(mainContent);
+        }
+
+        // ===== Basic decks =====
+        const BASIC_DECK_GRADES = [
+            ['A', 'Level A (Beginner)'],
+            ['B', 'Level B (Intermediate)'],
+            ['C', 'Level C (Advanced)']
+        ];
+        const BASIC_MEANING_LANGS = [
+            ['en', 'English'],
+            ['zh', '中文'],
+            ['ja', '日本語'],
+            ['es', 'Español'],
+            ['ru', 'Русский']
+        ];
+        let basicMeaningLang = localStorage.getItem('rfen_basicMeaningLang') || 'en';
+
+        function loadScriptOnce(src, test) {
+            return new Promise((resolve, reject) => {
+                if (test()) return resolve();
+                const el = document.createElement('script');
+                el.src = src;
+                el.onload = () => test() ? resolve() : reject();
+                el.onerror = reject;
+                document.head.appendChild(el);
+            });
+        }
+
+        function renderBasicDecks() {
+            return `
+                <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;">
+                    <button class="btn btn-secondary basic-deck-tab" data-cat="Korean" onclick="showBasicDeckCategory('Korean')">Korean</button>
+                </div>
+                <div id="basic-deck-list"></div>
+            `;
+        }
+
+        function showBasicDeckCategory(cat) {
+            const list = document.getElementById('basic-deck-list');
+            if (!list) return;
+            document.querySelectorAll('.basic-deck-tab').forEach(btn => {
+                const on = btn.dataset.cat === cat;
+                btn.classList.toggle('btn-primary', on);
+                btn.classList.toggle('btn-secondary', !on);
+            });
+            list.innerHTML = '<p style="color: #a0aec0; padding: 8px 12px;">Loading...</p>';
+            loadScriptOnce('basic-decks/korean.js', () => !!window.KOREAN_VOCAB)
+                .then(renderKoreanDecks)
+                .catch(() => { list.innerHTML = '<p style="color: #e53e3e; padding: 8px 12px;">Could not load the decks. Please check your internet connection.</p>'; });
+        }
+
+        function renderKoreanDecks() {
+            const list = document.getElementById('basic-deck-list');
+            const v = window.KOREAN_VOCAB;
+            if (!list || !v) return;
+            list.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap;">
+                    <label style="font-size: 14px; color: #4a5568;">Meanings in</label>
+                    <select onchange="setBasicMeaningLang(this.value)" style="padding: 6px 8px; border-radius: 6px; border: 1px solid #cbd5e0; font-size: 14px;">
+                        ${BASIC_MEANING_LANGS.map(([k, label]) => `<option value="${k}" ${k === basicMeaningLang ? 'selected' : ''}>${label}</option>`).join('')}
+                    </select>
+                </div>
+                <div style="font-weight: bold; color: #4a5568; margin-bottom: 6px;">Korean vocabulary for learners</div>
+                ${BASIC_DECK_GRADES.map(([g]) => {
+                    const deck = getKoreanDeck(g);
+                    return `
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; border-bottom: 1px solid #e2e8f0; flex-wrap: wrap;">
+                        <span style="color: #2d3748;">${deck.title} <span style="color: #a0aec0; font-size: 13px;">${deck.cards.length.toLocaleString()} cards</span></span>
+                        <span style="display: flex; gap: 6px;">
+                            <button class="btn btn-primary" style="padding: 6px 12px; font-size: 13px;" onclick="addBasicDeck('${g}')">Add deck</button>
+                            <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 13px;" onclick="downloadBasicDeck('${g}')">Excel</button>
+                        </span>
+                    </div>`;
+                }).join('')}
+                <p style="color: #a0aec0; font-size: 12px; margin-top: 8px;">Word list: ${v.source}</p>
+            `;
+        }
+
+        function setBasicMeaningLang(lang) {
+            basicMeaningLang = lang;
+            localStorage.setItem('rfen_basicMeaningLang', lang);
+            renderKoreanDecks();
+        }
+
+        // One deck: front = Korean word, back = meaning in the chosen language
+        function getKoreanDeck(grade) {
+            const v = window.KOREAN_VOCAB;
+            const li = v.langs.indexOf(basicMeaningLang);
+            const gradeName = (BASIC_DECK_GRADES.find(x => x[0] === grade) || [grade, grade])[1];
+            const langName = (BASIC_MEANING_LANGS.find(x => x[0] === basicMeaningLang) || ['', ''])[1];
+            return {
+                id: `ko-${grade}-${basicMeaningLang}`,
+                title: `Korean ${gradeName} · ${langName}`,
+                cards: (v.cards[grade] || []).map(r => [r[0], r[1 + li]])
+            };
+        }
+
+        function addBasicDeck(grade) {
+            if (!window.KOREAN_VOCAB) return;
+            const deck = getKoreanDeck(grade);
+
+            const exists = DeckManager.getAllDecks().some(d => d.displayName === deck.title);
+            if (exists && !confirm(`You already have a deck named '${deck.title}'.\n\nAdd another one?`)) return;
+
+            // Deck limit is checked inside createDeck
+            const name = DeckManager.createDeck(deck.title, { basicDeckId: deck.id });
+            if (!name) return;
+
+            // Card limit (if not allowed, remove the empty deck just made)
+            if (!License.canAddCards(0, deck.cards.length)) {
+                DeckManager.deleteDeck(name);
+                return;
+            }
+
+            const data = RecallFlow.getDefaultData();
+            const now = Date.now();
+            data.backlog = deck.cards.map((c, i) => ({
+                front: c[0],
+                back: c[1],
+                id: now + i + Math.random()
+            }));
+            AppStorage.setItem('recallFlowData_' + name, JSON.stringify(data));
+
+            if (confirm(`✅ Added the deck '${deck.title}' (${deck.cards.length.toLocaleString()} cards).\n\nSwitch to this deck now?`)) {
+                DeckManager.setCurrentDeck(name);
+                window.location.href = 'index.html';
+            }
+        }
+
+        function downloadBasicDeck(grade) {
+            if (!window.KOREAN_VOCAB) return;
+            const deck = getKoreanDeck(grade);
+            loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js', () => typeof XLSX !== 'undefined')
+                .then(() => {
+                    const ws = XLSX.utils.aoa_to_sheet(deck.cards);
+                    ws['!cols'] = [{ wch: 14 }, { wch: 40 }];
+                    const wb = XLSX.utils.book_new();
+                    XLSX.utils.book_append_sheet(wb, ws, ('Korean ' + grade + ' ' + basicMeaningLang).substring(0, 31));
+                    XLSX.writeFile(wb, deck.title.replace(/[\\/:*?"<>|]/g, '') + '.xlsx');
+                })
+                .catch(() => alert('Could not load the Excel feature. Please check your internet connection.'));
         }
 
         function getBrowserInfo() {
