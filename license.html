@@ -134,11 +134,11 @@
                                 ${licenseInfo.activatedAt ? new Date(licenseInfo.activatedAt).toLocaleString('en-US') : 'None'}
                             </span>
                         </div>
-                        ${licenseInfo.fullKey ? `
+                        ${licenseInfo.fullKey && checkResult.valid ? `
                             <div class="info-row" style="background: #e6fffa; padding: 10px; border-radius: 6px;">
                                 <span class="info-label">✅ Status</span>
                                 <span class="info-value" style="font-weight: bold; color: #234e52;">
-                                    Active (license)
+                                    Active (${licenseInfo.until ? 'until ' + licenseInfo.until : 'lifetime'})
                                 </span>
                             </div>
                         ` : ''}
