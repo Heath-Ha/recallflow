@@ -86,9 +86,13 @@
                 <div class="license-card">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
                         <h2 style="margin: 0;">License Status</h2>
-                        <span class="status-badge status-active">
+                        <button type="button" class="status-badge status-active" onclick="toggleKeyForm()" style="border: none; cursor: pointer; font-family: inherit;">
                             ✅ Active
-                        </span>
+                        </button>
+                    </div>
+                    <div id="keyForm" style="display: none; gap: 8px; margin-bottom: 20px; flex-wrap: wrap;">
+                        <input type="text" id="keyInput" placeholder="Enter license key" autocomplete="off" style="flex: 1; min-width: 200px; padding: 10px; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 15px;">
+                        <button type="button" class="btn btn-primary" onclick="registerKey()">Register</button>
                     </div>
 
                     ${checkResult.valid ? `
@@ -318,6 +322,20 @@
                     XLSX.writeFile(wb, deck.title.replace(/[\\/:*?"<>|]/g, '') + '.xlsx');
                 })
                 .catch(() => alert('Could not load the Excel feature. Please check your internet connection.'));
+        }
+
+        function toggleKeyForm() {
+            const f = document.getElementById('keyForm');
+            f.style.display = f.style.display === 'none' ? 'flex' : 'none';
+            if (f.style.display === 'flex') document.getElementById('keyInput').focus();
+        }
+
+        function registerKey() {
+            const key = document.getElementById('keyInput').value.trim();
+            if (!key) return;
+            const result = License.activate(key);
+            alert(result.message);
+            if (result.success) location.reload();
         }
 
         function getBrowserInfo() {
