@@ -391,14 +391,12 @@ cat|chat"></textarea>
         }
 
         function resetAllData() {
-            if (!License.hasValidKey()) { alert('🔒 Reset is available after you register a license key.'); return; }
             if (RecallFlow.resetAll()) {
                 location.reload();
             }
         }
 
         function completeReset() {
-            if (!License.hasValidKey()) { alert('🔒 Reset is available after you register a license key.'); return; }
             const confirmed = confirm(
                 '⚠️ Full Reset Warning ⚠️\n\n' +
                 'The following will all be deleted:\n\n' +
