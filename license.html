@@ -96,19 +96,28 @@
                         <button type="button" class="btn btn-secondary" onclick="removeKey()">Remove</button>
                     </div>
 
-                    
+                    ${checkResult.valid ? `
+                        <div style="background: #f0fff4; border: 2px solid #9ae6b4; border-radius: 8px; padding: 15px; margin-bottom: 20px;">
+                            <div style="color: #22543d; font-weight: bold; margin-bottom: 5px;">
+                                ✅ Ready to use on this computer
+                            </div>
+                            <div style="color: #38a169; font-size: 14px;">
+                                A license key is registered.
+                            </div>
+                        </div>
+                    ` : `
                         <div style="background: #f0fff4; border: 2px solid #9ae6b4; border-radius: 8px; padding: 15px; margin-bottom: 20px;">
                             <div style="color: #22543d; font-weight: bold;">
                                 ✅ Active · All features available.
                             </div>
                         </div>
-                    
+                    `}
 
                     <div style="background: #f7fafc; border-radius: 8px; padding: 20px;">
                         <div class="info-row">
                             <span class="info-label">License Key</span>
                             <span class="info-value">
-                                Free license
+                                ${checkResult.valid ? '*'.repeat(licenseInfo.licenseKey.length) : 'Free license'}
                             </span>
                         </div>
                         <div class="info-row">
@@ -118,15 +127,23 @@
                         <div class="info-row">
                             <span class="info-label">Registered Device ID</span>
                             <span class="info-value">
-                                ${licenseInfo.deviceId.substring(0, 20)}...
+                                ${checkResult.valid && licenseInfo.registeredDevice ? licenseInfo.registeredDevice.substring(0, 20) : licenseInfo.deviceId.substring(0, 20)}...
                             </span>
                         </div>
                         <div class="info-row">
                             <span class="info-label">Activated On</span>
                             <span class="info-value">
-                                ${new Date(License.getFirstUsedAt()).toLocaleString('en-US')}
+                                ${new Date(checkResult.valid && licenseInfo.activatedAt ? licenseInfo.activatedAt : License.getFirstUsedAt()).toLocaleString('en-US')}
                             </span>
                         </div>
+                        ${licenseInfo.fullKey && checkResult.valid ? `
+                            <div class="info-row" style="background: #e6fffa; padding: 10px; border-radius: 6px;">
+                                <span class="info-label">✅ Status</span>
+                                <span class="info-value" style="font-weight: bold; color: #234e52;">
+                                    Active (${licenseInfo.until ? 'until ' + licenseInfo.until : 'lifetime'})
+                                </span>
+                            </div>
+                        ` : ''}
                         <div class="info-row">
                             <span class="info-label">Browser</span>
                             <span class="info-value">${getBrowserInfo()}</span>
